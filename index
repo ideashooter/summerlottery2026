@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>暑假学习抽奖罐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #fef9e7;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 16px 40px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .container {
+            width: 100%;
+            max-width: 420px;
+        }
+        .title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #5d4b3c;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #9b8c7c;
+            margin-bottom: 20px;
+        }
+        .mode-tabs {
+            display: flex;
+            background: #e8dccf;
+            border-radius: 30px;
+            padding: 4px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .mode-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            border-radius: 26px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #7a6b5c;
+            transition: all 0.25s;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+        .mode-tab.active {
+            background: #ffffff;
+            color: #c9773a;
+            box-shadow: 0 2px 10px rgba(180, 120, 60, 0.2);
+        }
+        .card {
+            background: #fffbf2;
+            border-radius: 24px;
+            padding: 24px 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 24px rgba(140, 110, 70, 0.12);
+            border: 1px solid #f0e2cc;
+            text-align: center;
+        }
+        .card-header {
+            font-size: 18px;
+            font-weight: 700;
+            color: #5d4b3c;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .fixed-tasks {
+            background: #faf3e5;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            text-align: left;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #4e3e2e;
+        }
+        .fixed-tasks span {
+            font-weight: 700;
+            color: #b45f2a;
+        }
+        .jar-emoji {
+            font-size: 60px;
+            margin: 10px 0;
+            animation: float 2.5s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%,100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            background: #f5a65b;
+            color: white;
+            letter-spacing: 2px;
+            box-shadow: 0 6px 0 #c97d3a, 0 8px 18px rgba(200, 130, 50, 0.25);
+            cursor: pointer;
+            transition: all 0.15s;
+            margin: 6px;
+            outline: none;
+            -webkit-appearance: none;
+            position: relative;
+            top: 0;
+        }
+        .btn:active {
+            box-shadow: 0 2px 0 #c97d3a, 0 4px 10px rgba(200, 130, 50, 0.2);
+            top: 4px;
+        }
+        .btn.secondary {
+            background: #b0c2a8;
+            box-shadow: 0 6px 0 #849673, 0 8px 18px rgba(130, 150, 100, 0.25);
+        }
+        .btn.secondary:active {
+            box-shadow: 0 2px 0 #849673, 0 4px 10px rgba(130, 150, 100, 0.2);
+        }
+        .btn.small {
+            font-size: 15px;
+            padding: 10px 22px;
+            letter-spacing: 1px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background: #fff9ef;
+            border-radius: 28px;
+            padding: 28px 22px;
+            max-width: 320px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(80, 50, 20, 0.3);
+            position: relative;
+            animation: pop 0.3s ease;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .task-type {
+            font-size: 14px;
+            background: #f0e0c8;
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 20px;
+            color: #7a5c3a;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .task-content {
+            font-size: 20px;
+            line-height: 1.6;
+            color: #3e2e1e;
+            font-weight: 600;
+            margin: 16px 0;
+        }
+        .close-btn {
+            margin-top: 16px;
+            background: #ddd2c0;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #5d4b3c;
+            cursor: pointer;
+        }
+        .note {
+            font-size: 13px;
+            color: #ab9a84;
+            margin-top: 8px;
+        }
+        .flex-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+        hr {
+            border: none;
+            border-top: 1px dashed #d9c8ae;
+            margin: 18px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="title">🎒 暑假任务抽奖罐</div>
+    <div class="subtitle">每天进步一点点 ✨</div>
+
+    <!-- 模式切换 -->
+    <div class="mode-tabs">
+        <button class="mode-tab active" id="tabHome" onclick="switchMode('home')">🏠 在家模式</button>
+        <button class="mode-tab" id="tabTravel" onclick="switchMode('travel')">🌴 出游模式</button>
+    </div>
+
+    <!-- 在家模式面板 -->
+    <div id="panelHome">
+        <!-- 固定任务卡片 -->
+        <div class="card">
+            <div class="card-header">📌 今日固定任务 <span style="font-size:14px;font-weight:400;">(每天必做)</span></div>
+            <div class="fixed-tasks">
+                <span>语文：</span>朗读一篇课文，手指指字 (5分钟)<br>
+                <span>数学：</span>5道竖式口算 (5分钟)<br>
+                <span>英语：</span>三步拼记3个高频词 (5分钟)
+            </div>
+            <div class="note">先完成固定任务，再来抽奖哦～</div>
+        </div>
+
+        <!-- 抽奖区 -->
+        <div class="card">
+            <div class="card-header">🎲 混合任务罐</div>
+            <div class="jar-emoji">🫙</div>
+            <div style="color:#7a6b5c;margin-bottom:10px;">语文50% · 数学25% · 英语25%</div>
+            <button class="btn" onclick="drawMixed()">✨ 抽一张任务</button>
+            <div class="note" style="margin-top:8px;">完成固定任务后再抽</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">🎁 惊喜加成罐</div>
+            <div class="jar-emoji">🎉</div>
+            <button class="btn secondary" onclick="drawSurprise()">🎊 抽一个惊喜</button>
+            <div class="note" style="margin-top:8px;">完成抽奖任务后抽取</div>
+        </div>
+    </div>
+
+    <!-- 出游模式面板 -->
+    <div id="panelTravel" style="display:none;">
+        <div class="card">
+            <div class="card-header">🌴 出游抽奖任务</div>
+            <div class="jar-emoji">🏖️</div>
+            <div style="color:#7a6b5c;margin-bottom:10px;">全部口头任务 · 无需纸笔</div>
+            <button class="btn" onclick="drawTravel()">🎯 抽一个任务</button>
+            <div class="note" style="margin-top:8px;">坐车/排队/饭后随时玩</div>
+        </div>
+        <div class="card">
+            <div class="card-header">🎤 别忘了</div>
+            <div style="font-size:16px;color:#5d4b3c;margin:10px 0;">晚饭后一句语音日记<br>用手机录音：今天最开心的一件事</div>
+        </div>
+    </div>
+
+    <div style="text-align:center;margin-top:10px;">
+        <button class="btn small" style="background:#c7b69b;box-shadow:0 4px 0 #a69274;font-size:13px;" onclick="resetTasks()">🔄 重置抽奖罐</button>
+    </div>
+</div>
+
+<!-- 抽奖结果弹窗 -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <div id="modalType" class="task-type"></div>
+        <div id="modalContent" class="task-content"></div>
+        <button class="close-btn" onclick="closeModal()">知道啦</button>
+    </div>
+</div>
+
+<script>
+    // ==================== 任务数据 ====================
+    // 语文任务 (22个)
+    const chineseTasks = [
+        "当小老师听写我：选一课生词，你写拼音我来默，你来批改，错字教写法",
+        "窗外三句话：用“颜色+形状+像什么”描述窗外，我帮你记",
+        "故事接龙王：我开头你往下编，一人一句接10轮",
+        "朗读表情帝：选课文用最夸张感情读",
+        "三词成句：从语文书挑三个词，硬串成一句话",
+        "找错别字大侦探：我给你故意写错的短文，圈出错字",
+        "提问反杀：我读一段课文，你来问我一个问题，问倒我算赢",
+        "成语你画我猜：我悄悄给一个成语，你画出来让我猜",
+        "听故事复述机：我读短故事，你用自己话讲一遍",
+        "生字开花：选一个生字，加偏旁变3个新字",
+        "背诵一招鲜：选古诗用说唱方式背",
+        "句子延长蛇：我起头“一只鸟”，轮流加字延长",
+        "部首超市：选一个部首，在书里找5个带这个部首的字",
+        "一句话日记：用“时间地点人物动作”说今天的事",
+        "课文挖空战：我读课文突然停顿，你接词",
+        "词语联想王：我说一个词，你说5个相关词",
+        "角色演读：选一个对话段落，分角色读",
+        "反义词擂台：我说一个形容词，你说反义词，轮流来",
+        "给故事换结尾：我读一个故事，你改个新结尾",
+        "量词接龙：我说“一头牛”，你说“一……”，不能重复",
+        "天气播报员：用三句话模仿天气预报播报今天天气",
+        "广告词创作：给你一个东西，让你口头设计一句广告语"
+    ];
+
+    // 数学任务 (11个)
+    const mathTasks = [
+        "扑克牌乘法大战：各抽两张相乘比大小，先赢5局胜",
+        "竖式捉虫记：我做3道故意算错的竖式，你找出错并改正",
+        "超市找零员：我报总价和付款，你算找零",
+        "24点挑战：抽4张牌用加减乘除算24",
+        "我来出题你来做：你出5道竖式给我，你批改打分",
+        "数字猜心术：你想一个数做三步运算，我来猜",
+        "乘法口诀蹲：用蹲起配合背口诀",
+        "日历上的数学：算“距开学几天/几周几天”",
+        "方位指令赛：用东南西北和步数指挥你去某处",
+        "重量估算王：掂东西估重量，上秤验证",
+        "图形拼贴师：画长方形正方形剪下拼新图形"
+    ];
+
+    // 英语任务 (11个)
+    const englishTasks = [
+        "听音拼词大挑战：我念课本里的词，你试着拼写，写完自己翻书订正 (需要纸笔)",
+        "单词医生：我故意写错3个单词，你当医生圈出错处写出正确的 (需要纸笔)",
+        "填空侦探：我写出缺字母的单词或短句，你填出缺失的字母 (需要纸笔)",
+        "音节拼图：长单词拆音节拍手读，我用卡片打乱，你按顺序拼回去",
+        "闪电找词：翻课本任意一页，我给你字母组合，你最快找出所有带它的词",
+        "真假词辨别：一个词给两个拼写版本，你判断哪个是真的",
+        "单词对对碰：英中卡片配对翻牌游戏",
+        "单词组句王：给你2-3个单词，口头造一个完整句子",
+        "句子补洞：短句挖空给两个选项，你根据上下文选正确的 (需要纸笔)",
+        "看图拼词：指实物或图片，大声说英文并拼出来",
+        "短句寻宝：读2-3句超短段落，我报词你圈出来，再读整句"
+    ];
+
+    // 惊喜加成 (15个)
+    const surpriseTasks = [
+        "额外Switch时间 +10分钟 🎮",
+        "今晚可以晚睡15分钟 🌙",
+        "明天早饭由你全权决定 🍳",
+        "明天可以免抽一个任务（选一科跳过）😎",
+        "和我下一盘你指定的桌游 ♟️",
+        "今天的运动项目由你来选 ⚽",
+        "冰淇淋券一张，明天兑现 🍦",
+        "明天多看一眼动画 📺",
+        "本周末家庭活动由你挑 🎡",
+        "我来给你按摩肩膀3分钟 💆",
+        "你今天不用做任何家务（当日有效）🙌",
+        "神秘小零食一份，现在揭晓 🍬",
+        "你可以指定我唱一首歌或讲一个笑话 🎤",
+        "今晚睡前多读一个故事 📖",
+        "免批评金牌一张（仅限一次非原则性错误）🛡️"
+    ];
+
+    // 出游口头任务 (18个)
+    const travelTasks = [
+        "🌳 故事接龙：我开头，一人一句编故事",
+        "🌳 三词成句：我用窗外三样东西说三个词，你串成一句话",
+        "🌳 即兴说书人：用“颜色+形状+像什么”描述你看到的最有趣的东西",
+        "🌳 词语联想王：我说一个词，你说出5个相关的词",
+        "🌳 反义词擂台：我说一个词，你说反义词，轮着来",
+        "🌳 量词接龙：一人说一个，不能重复",
+        "🌳 给故事换结尾：讲一个短故事，你改个新结尾",
+        "🌳 角色扮演对话：假装我们是两个角色在对话",
+        "🌳 广告词创作：指路边一样东西，口头设计广告语",
+        "🔢 扑克牌口算：两张相乘比大小",
+        "🔢 价格估算师：猜这顿饭/这样东西多少钱，结账验证",
+        "🔢 导航小算盘：看导航算“还有多久到”",
+        "🔢 找零挑战：付钱时你先算该找多少",
+        "🔢 数字猜心术：心里想一个数，做运算我来猜",
+        "🔤 I spy拼词版：看到东西说英文，试着拼出来",
+        "🔤 单词分类战：说一个类别，轮流说英文词",
+        "🔤 司令官来了：用英语喊动作指令，全家人一起做",
+        "🔤 单词接龙：用上一个单词的最后一个字母，说新词"
+    ];
+
+    // 混合罐：拼接所有任务，按比例语文22+数学11+英语11 =44
+    let mixedPool = [];
+    function buildMixedPool() {
+        mixedPool = [];
+        chineseTasks.forEach(t => mixedPool.push({type:'语文', content:t}));
+        mathTasks.forEach(t => mixedPool.push({type:'数学', content:t}));
+        englishTasks.forEach(t => mixedPool.push({type:'英语', content:t}));
+    }
+    buildMixedPool();
+
+    // 已抽取记录（用于避免短期内重复，但每次刷新重置）
+    let drawnMixed = [];
+    let drawnSurprise = [];
+    let drawnTravel = [];
+
+    // ==================== 功能函数 ====================
+    function switchMode(mode) {
+        document.getElementById('tabHome').classList.remove('active');
+        document.getElementById('tabTravel').classList.remove('active');
+        if (mode === 'home') {
+            document.getElementById('tabHome').classList.add('active');
+            document.getElementById('panelHome').style.display = 'block';
+            document.getElementById('panelTravel').style.display = 'none';
+        } else {
+            document.getElementById('tabTravel').classList.add('active');
+            document.getElementById('panelHome').style.display = 'none';
+            document.getElementById('panelTravel').style.display = 'block';
+        }
+        closeModal();
+    }
+
+    function showModal(type, content) {
+        document.getElementById('modalType').innerText = type;
+        document.getElementById('modalContent').innerText = content;
+        document.getElementById('modal').classList.add('show');
+        // 简单震动反馈（如果支持）
+        if (window.navigator && window.navigator.vibrate) {
+            window.navigator.vibrate(40);
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('modal').classList.remove('show');
+    }
+
+    // 从数组中随机抽取，可选避免重复（如果所有都抽过则重置）
+    function drawFromPool(pool, drawnList, typeLabel) {
+        // 过滤掉已抽取的
+        let available = pool.filter((_, idx) => !drawnList.includes(idx));
+        if (available.length === 0) {
+            // 全部抽完，自动重置
+            drawnList.length = 0;
+            available = [...pool];
+        }
+        const randomIndex = Math.floor(Math.random() * available.length);
+        const item = available[randomIndex];
+        // 找到在原池中的索引
+        const originalIndex = pool.indexOf(item);
+        drawnList.push(originalIndex);
+        return item;
+    }
+
+    function drawMixed() {
+        const item = drawFromPool(mixedPool, drawnMixed, '混合');
+        showModal('🎲 ' + item.type + '任务', item.content);
+    }
+
+    function drawSurprise() {
+        const item = drawFromPool(surpriseTasks, drawnSurprise, '惊喜');
+        showModal('🎁 惊喜加成', item);
+    }
+
+    function drawTravel() {
+        const item = drawFromPool(travelTasks, drawnTravel, '出游');
+        showModal('🌴 出游任务', item);
+    }
+
+    function resetTasks() {
+        drawnMixed = [];
+        drawnSurprise = [];
+        drawnTravel = [];
+        if (confirm('已重置所有抽奖记录，罐子又满了！')) {
+            // 简单反馈
+        }
+    }
+
+    // 点击模态框背景关闭
+    document.getElementById('modal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    // 阻止双击缩放
+    document.addEventListener('dblclick', function(e) {
+        e.preventDefault();
+    }, {passive: false});
+</script>
+</body>
+</html>
